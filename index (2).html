@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="uz" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>100 Kunlik Sura Challenge</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lato:wght@300;400;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --emerald: #10b981;
+    --emerald-dark: #059669;
+    --emerald-light: #d1fae5;
+    --gold: #d97706;
+    --gold-light: #fef3c7;
+    --gold-bright: #f59e0b;
+    --beige: #fdf8f0;
+    --beige-dark: #f5efe0;
+    --text-dark: #1a2e1a;
+    --text-mid: #374151;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Lato', sans-serif;
+    background: var(--beige);
+    color: var(--text-dark);
+    overflow-x: hidden;
+  }
+
+  /* ===== GEOMETRIC PATTERN SVG BG ===== */
+  .pattern-bg {
+    background-color: #064e3b;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M30 0 L60 30 L30 60 L0 30Z' fill='none' stroke='%23065f46' stroke-width='0.8'/%3E%3Cpath d='M30 10 L50 30 L30 50 L10 30Z' fill='none' stroke='%23047857' stroke-width='0.5'/%3E%3Ccircle cx='30' cy='30' r='4' fill='none' stroke='%23065f46' stroke-width='0.5'/%3E%3C/svg%3E");
+  }
+
+  .glass {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.25);
+  }
+
+  .glass-light {
+    background: rgba(255,255,255,0.75);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.6);
+  }
+
+  .gold-gradient { background: linear-gradient(135deg, #f59e0b, #d97706); }
+  .emerald-gradient { background: linear-gradient(135deg, #10b981, #047857); }
+  .hero-gradient { background: linear-gradient(160deg, #022c22 0%, #064e3b 40%, #065f46 70%, #047857 100%); }
+
+  /* ===== NAVBAR ===== */
+  #navbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    transition: all 0.3s ease;
+  }
+  #navbar.scrolled {
+    background: rgba(4,47,30,0.97);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+  }
+  .nav-link {
+    color: rgba(255,255,255,0.85);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    transition: color 0.2s;
+    position: relative;
+    padding-bottom: 2px;
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute; bottom: -2px; left: 0; right: 100%;
+    height: 1px; background: #f59e0b;
+    transition: right 0.3s ease;
+  }
+  .nav-link:hover { color: #fef3c7; }
+  .nav-link:hover::after { right: 0; }
+
+  /* ===== HERO ===== */
+  .hero-title {
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+  .arabic-title {
+    font-family: 'Amiri', serif;
+    font-size: 2.5rem;
+    line-height: 1.8;
+    color: #fde68a;
+    text-shadow: 0 2px 10px rgba(245,158,11,0.3);
+  }
+
+  /* ===== SURAH CARDS ===== */
+  .surah-card {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+    border: 1px solid rgba(16,185,129,0.1);
+    transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+    overflow: hidden;
+    position: relative;
+  }
+  .surah-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, #10b981, #f59e0b);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.35s ease;
+  }
+  .surah-card:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(0,0,0,0.12); }
+  .surah-card:hover::before { transform: scaleX(1); }
+  .surah-card.completed { border: 1.5px solid #10b981; background: linear-gradient(135deg, #f0fdf4, #ecfdf5); }
+  .surah-card.completed .day-badge { background: linear-gradient(135deg, #10b981, #047857); }
+
+  .day-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; border-radius: 50%;
+    background: linear-gradient(135deg, #064e3b, #065f46);
+    color: white; font-family: 'Cinzel', serif; font-size: 0.75rem; font-weight: 600;
+    box-shadow: 0 4px 12px rgba(6,78,59,0.3);
+  }
+
+  /* ===== PROGRESS BAR ===== */
+  .progress-track {
+    background: #e5e7eb; border-radius: 100px; overflow: hidden;
+    height: 14px; position: relative;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 100px;
+    background: linear-gradient(90deg, #10b981, #f59e0b);
+    transition: width 1.2s cubic-bezier(0.4,0,0.2,1);
+    position: relative;
+  }
+  .progress-fill::after {
+    content: '';
+    position: absolute; right: -1px; top: 50%;
+    transform: translateY(-50%);
+    width: 20px; height: 20px; border-radius: 50%;
+    background: #f59e0b; border: 3px solid white;
+    box-shadow: 0 2px 8px rgba(245,158,11,0.5);
+  }
+
+  /* ===== BUTTONS ===== */
+  .btn-gold {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #1a1a1a; font-weight: 700; letter-spacing: 0.04em;
+    padding: 14px 32px; border-radius: 50px; border: none; cursor: pointer;
+    box-shadow: 0 4px 20px rgba(245,158,11,0.35);
+    transition: all 0.3s ease; font-size: 0.95rem;
+    text-decoration: none;
+  }
+  .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(245,158,11,0.5); background: linear-gradient(135deg, #fbbf24, #f59e0b); }
+
+  .btn-emerald {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white; font-weight: 600; letter-spacing: 0.03em;
+    padding: 10px 24px; border-radius: 50px; border: none; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(16,185,129,0.3);
+    transition: all 0.3s ease; font-size: 0.875rem;
+  }
+  .btn-emerald:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(16,185,129,0.45); }
+  .btn-emerald:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* ===== REWARD CARD ===== */
+  .reward-glow {
+    box-shadow: 0 0 60px rgba(245,158,11,0.2), 0 20px 60px rgba(0,0,0,0.08);
+  }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(4px); z-index: 5000;
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px;
+    opacity: 0; pointer-events: none; transition: opacity 0.25s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal-box {
+    background: white; border-radius: 24px;
+    width: 100%; max-width: 440px;
+    padding: 36px 32px;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.2);
+    transform: translateY(16px) scale(0.97);
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .modal-overlay.open .modal-box { transform: translateY(0) scale(1); }
+
+  .input-field {
+    width: 100%; padding: 12px 16px; border-radius: 12px;
+    border: 1.5px solid #e5e7eb; font-size: 0.95rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none; background: #fafafa;
+  }
+  .input-field:focus { border-color: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,0.12); background: white; }
+
+  /* ===== GEOMETRIC CORNER ===== */
+  .geo-corner {
+    position: absolute;
+    width: 120px; height: 120px;
+    opacity: 0.07;
+  }
+
+  /* ===== SECTION DIVIDER ===== */
+  .section-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: #10b981; font-weight: 600;
+  }
+  .section-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.6rem, 4vw, 2.5rem);
+    font-weight: 700; color: #022c22; line-height: 1.2;
+  }
+
+  /* ===== SCROLL REVEAL ===== */
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ===== MOBILE MENU ===== */
+  #mobile-menu { transition: max-height 0.35s ease, opacity 0.35s ease; max-height: 0; opacity: 0; overflow: hidden; }
+  #mobile-menu.open { max-height: 400px; opacity: 1; }
+
+  /* ===== ADMIN PANEL ===== */
+  #admin-panel { display: none; }
+  #admin-panel.active { display: flex; }
+
+  /* ===== TOAST ===== */
+  #toast {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: #022c22; color: white; padding: 12px 24px; border-radius: 50px;
+    font-size: 0.875rem; font-weight: 500; letter-spacing: 0.02em;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    z-index: 9999; opacity: 0; pointer-events: none;
+    transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ===== CONFETTI ===== */
+  @keyframes confettiFall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+  .confetti-piece { position: fixed; width: 10px; height: 10px; border-radius: 2px; z-index: 9998; pointer-events: none; animation: confettiFall 3s ease-in forwards; }
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #f0f0f0; }
+  ::-webkit-scrollbar-thumb { background: #10b981; border-radius: 3px; }
+
+  /* ===== STAR RATING / BADGE ===== */
+  .winner-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: linear-gradient(135deg, #fbbf24, #d97706);
+    color: #1a1a1a; font-size: 0.75rem; font-weight: 700;
+    padding: 4px 12px; border-radius: 100px;
+    letter-spacing: 0.05em; text-transform: uppercase;
+  }
+
+  /* Charts for admin */
+  .mini-bar { display: flex; align-items: flex-end; gap: 4px; height: 60px; }
+  .mini-bar-col { flex: 1; border-radius: 3px 3px 0 0; min-width: 8px; transition: height 0.5s ease; }
+
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 rgba(245,158,11,0.4); }
+    70% { box-shadow: 0 0 0 14px rgba(245,158,11,0); }
+    100% { box-shadow: 0 0 0 0 rgba(245,158,11,0); }
+  }
+  .pulse-gold { animation: pulse-ring 2s infinite; }
+</style>
+</head>
+<body>
+
+<!-- ===== TOAST ===== -->
+<div id="toast"></div>
+
+<!-- ===== MAIN SITE ===== -->
+<div id="main-site">
+
+<!-- ===== NAVBAR ===== -->
+<nav id="navbar" class="py-4">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-between">
+    <!-- Logo -->
+    <a href="#home" class="flex items-center gap-3 group">
+      <div class="w-10 h-10 rounded-xl gold-gradient flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L3 7v10l9 5 9-5V7L12 2z" fill="rgba(255,255,255,0.9)" stroke="none"/>
+          <path d="M12 6 Q16 9 12 12 Q8 9 12 6Z" fill="rgba(4,47,30,0.6)"/>
+        </svg>
+      </div>
+      <div>
+        <div class="font-cinzel text-white font-bold text-sm leading-tight" style="font-family:'Cinzel',serif">100 Kunlik</div>
+        <div class="text-xs text-amber-300 font-medium tracking-wider">SURA CHALLENGE</div>
+      </div>
+    </a>
+
+    <!-- Desktop Links -->
+    <div class="hidden md:flex items-center gap-8">
+      <a href="#home" class="nav-link">Bosh sahifa</a>
+      <a href="#challenge" class="nav-link">Challenge</a>
+      <a href="#progress" class="nav-link">Natijalar</a>
+      <a href="#rewards" class="nav-link">Sovg'alar</a>
+    </div>
+
+    <!-- Auth Buttons -->
+    <div class="hidden md:flex items-center gap-3">
+      <div id="nav-logged-out" class="flex gap-3">
+        <button onclick="openModal('login')" class="text-white/80 hover:text-white text-sm font-medium transition-colors">Kirish</button>
+        <button onclick="openModal('register')" class="btn-gold text-sm py-2 px-5">Ro'yxatdan o'tish</button>
+      </div>
+      <div id="nav-logged-in" class="hidden flex items-center gap-3">
+        <span id="nav-username" class="text-emerald-300 text-sm font-medium"></span>
+        <button onclick="logout()" class="text-white/70 hover:text-white text-sm transition-colors">Chiqish</button>
+      </div>
+    </div>
+
+    <!-- Hamburger -->
+    <button id="ham-btn" class="md:hidden text-white p-2" onclick="toggleMobileMenu()">
+      <svg id="ham-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Mobile Menu -->
+  <div id="mobile-menu" class="md:hidden border-t border-white/10 mt-3">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col gap-3">
+      <a href="#home" onclick="closeMobileMenu()" class="text-white/80 py-2 font-medium">Bosh sahifa</a>
+      <a href="#challenge" onclick="closeMobileMenu()" class="text-white/80 py-2 font-medium">Challenge</a>
+      <a href="#progress" onclick="closeMobileMenu()" class="text-white/80 py-2 font-medium">Natijalar</a>
+      <a href="#rewards" onclick="closeMobileMenu()" class="text-white/80 py-2 font-medium">Sovg'alar</a>
+      <div class="flex gap-3 pt-2" id="mob-logged-out">
+        <button onclick="openModal('login')" class="flex-1 py-2 rounded-xl border border-white/30 text-white text-sm">Kirish</button>
+        <button onclick="openModal('register')" class="flex-1 py-2 rounded-xl bg-amber-500 text-white text-sm font-semibold">Ro'yxat</button>
+      </div>
+      <div id="mob-logged-in" class="hidden flex items-center justify-between">
+        <span id="mob-username" class="text-emerald-300 text-sm"></span>
+        <button onclick="logout()" class="text-white/70 text-sm">Chiqish</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section id="home" class="hero-gradient pattern-bg min-h-screen flex flex-col items-center justify-center relative overflow-hidden pt-24 pb-16">
+
+  <!-- Decorative circles -->
+  <div class="absolute top-20 right-10 w-72 h-72 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
+  <div class="absolute bottom-20 left-0 w-64 h-64 rounded-full bg-amber-500/10 blur-3xl pointer-events-none"></div>
+  <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full border border-white/5 pointer-events-none"></div>
+  <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full border border-white/3 pointer-events-none"></div>
+
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center relative z-10">
+    <!-- Arabic quote -->
+    <div class="arabic-title mb-4 reveal">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+
+    <!-- Badge -->
+    <div class="inline-flex items-center gap-2 glass rounded-full px-5 py-2 mb-6 reveal">
+      <div class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></div>
+      <span class="text-amber-200 text-sm font-medium tracking-wider">100 KUNLIK MUKAMMAL CHALLENGE</span>
+    </div>
+
+    <h1 class="hero-title text-white mb-6 reveal" style="font-size:clamp(2rem,6vw,4rem)">
+      100 kunda<br>
+      <span style="background:linear-gradient(135deg,#fbbf24,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent">100 ta Sura</span><br>
+      yod oling
+    </h1>
+
+    <p class="text-emerald-100/80 text-lg max-w-xl mx-auto mb-10 leading-relaxed reveal">
+      Har kuni Qur'oni Karimdan bitta sura yodlang va oxirida <strong class="text-amber-300">sovg'a yutib oling.</strong> Qalb uchun nur, hayot uchun yo'l.
+    </p>
+
+    <div class="flex flex-wrap gap-4 justify-center reveal">
+      <button onclick="startChallenge()" class="btn-gold pulse-gold text-base px-8 py-4">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Challenge boshlash
+      </button>
+      <a href="#challenge" class="inline-flex items-center gap-2 glass rounded-full px-7 py-4 text-white font-semibold hover:bg-white/20 transition-colors">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        Ko'proq bilish
+      </a>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-3 gap-4 mt-16 max-w-lg mx-auto reveal">
+      <div class="glass rounded-2xl p-4">
+        <div class="text-2xl font-bold text-amber-300 font-cinzel" id="stat-users" style="font-family:'Cinzel',serif">0</div>
+        <div class="text-white/60 text-xs mt-1">Ishtirokchilar</div>
+      </div>
+      <div class="glass rounded-2xl p-4">
+        <div class="text-2xl font-bold text-emerald-300 font-cinzel" style="font-family:'Cinzel',serif">100</div>
+        <div class="text-white/60 text-xs mt-1">Suralar</div>
+      </div>
+      <div class="glass rounded-2xl p-4">
+        <div class="text-2xl font-bold text-amber-300 font-cinzel" id="stat-winners" style="font-family:'Cinzel',serif">0</div>
+        <div class="text-white/60 text-xs mt-1">G'oliblar</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scroll hint -->
+  <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-white/40 text-xs">
+    <span>Pastga aylantirib ko'ring</span>
+    <div class="w-px h-8 bg-white/30 animate-bounce"></div>
+  </div>
+</section>
+
+<!-- ===== CHALLENGE SECTION ===== -->
+<section id="challenge" class="py-20 bg-white">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6">
+    <div class="text-center mb-14 reveal">
+      <div class="section-label mb-3">📖 Kunlik Suralar</div>
+      <h2 class="section-title mb-4">Bugungi Sura</h2>
+      <p class="text-gray-500 max-w-md mx-auto">Har kuni yangi sura — 100 kunda siz Qur'onning eng muhim suralarini yodlab olasiz.</p>
+    </div>
+
+    <!-- Today's featured surah -->
+    <div id="featured-surah" class="mb-12 reveal">
+      <!-- Injected by JS -->
+    </div>
+
+    <!-- Grid -->
+    <div id="surah-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <!-- Injected by JS -->
+    </div>
+
+    <!-- Load more -->
+    <div class="text-center mt-10 reveal">
+      <button onclick="loadMoreSurahs()" id="load-more-btn" class="btn-emerald px-8 py-3">
+        Ko'proq ko'rsatish
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PROGRESS SECTION ===== -->
+<section id="progress" class="py-20" style="background:var(--beige-dark)">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6">
+    <div class="text-center mb-14 reveal">
+      <div class="section-label mb-3">📊 Mening Natijam</div>
+      <h2 class="section-title mb-4">Progressingiz</h2>
+    </div>
+
+    <div id="progress-logged-out" class="reveal">
+      <div class="glass-light rounded-3xl p-10 text-center border border-emerald-100">
+        <div class="w-16 h-16 rounded-full emerald-gradient flex items-center justify-center mx-auto mb-4">
+          <svg width="28" height="28" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <h3 class="text-xl font-bold text-gray-800 mb-2" style="font-family:'Cinzel',serif">Progressni ko'rish uchun kiring</h3>
+        <p class="text-gray-500 mb-6">Natijalaringizni kuzatib borish uchun ro'yxatdan o'ting</p>
+        <button onclick="openModal('register')" class="btn-gold">Ro'yxatdan o'tish</button>
+      </div>
+    </div>
+
+    <div id="progress-logged-in" class="hidden reveal">
+      <!-- Main progress card -->
+      <div class="bg-white rounded-3xl p-8 shadow-xl mb-6 border border-emerald-50">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <h3 class="text-lg font-bold text-gray-800" style="font-family:'Cinzel',serif">Umumiy Progress</h3>
+            <p id="progress-motivational" class="text-gray-500 text-sm mt-1">Davom eting!</p>
+          </div>
+          <div class="text-right">
+            <span id="completed-count" class="text-4xl font-bold text-emerald-600" style="font-family:'Cinzel',serif">0</span>
+            <span class="text-gray-400 text-lg">/100</span>
+          </div>
+        </div>
+        <div class="progress-track mb-4">
+          <div class="progress-fill" id="main-progress-bar" style="width:0%"></div>
+        </div>
+        <div class="flex justify-between text-xs text-gray-400 font-medium">
+          <span>Boshlash</span>
+          <span id="progress-pct-label">0% bajarildi</span>
+          <span>Yakunlash 🏆</span>
+        </div>
+      </div>
+
+      <!-- Stats row -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white rounded-2xl p-5 text-center border border-emerald-50 shadow-sm">
+          <div class="text-2xl font-bold text-emerald-600 mb-1" id="stat-completed" style="font-family:'Cinzel',serif">0</div>
+          <div class="text-xs text-gray-500">Yodlandi</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 text-center border border-emerald-50 shadow-sm">
+          <div class="text-2xl font-bold text-amber-500 mb-1" id="stat-remaining" style="font-family:'Cinzel',serif">100</div>
+          <div class="text-xs text-gray-500">Qoldi</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 text-center border border-emerald-50 shadow-sm">
+          <div class="text-2xl font-bold text-blue-500 mb-1" id="stat-streak" style="font-family:'Cinzel',serif">0</div>
+          <div class="text-xs text-gray-500">Ketma-ket kun</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 text-center border border-emerald-50 shadow-sm">
+          <div class="text-2xl font-bold text-purple-500 mb-1" id="stat-days-left" style="font-family:'Cinzel',serif">100</div>
+          <div class="text-xs text-gray-500">Kun qoldi</div>
+        </div>
+      </div>
+
+      <!-- Mini surah checklist -->
+      <div class="bg-white rounded-3xl p-6 border border-emerald-50 shadow-sm">
+        <h4 class="font-semibold text-gray-700 mb-4 text-sm uppercase tracking-wider">Yodlangan suralar</h4>
+        <div id="surah-checklist" class="grid grid-cols-5 sm:grid-cols-10 gap-2">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== REWARDS SECTION ===== -->
+<section id="rewards" class="py-20 hero-gradient pattern-bg relative overflow-hidden">
+  <div class="absolute inset-0 bg-gradient-to-b from-transparent via-black/10 to-black/20 pointer-events-none"></div>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 relative z-10">
+    <div class="text-center mb-14 reveal">
+      <div class="inline-flex items-center gap-2 rounded-full px-5 py-2 mb-4" style="background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.3)">
+        <span class="text-amber-300 text-sm font-medium tracking-wider">🏆 SOVG'ALAR</span>
+      </div>
+      <h2 class="hero-title text-white mb-4" style="font-size:clamp(1.8rem,4vw,3rem)">Muvaffaqiyatga erishganlarga</h2>
+      <p class="text-emerald-100/70 max-w-md mx-auto text-lg">100 ta surani 100 kunda yodlaganlarga maxsus sovg'alar beriladi</p>
+    </div>
+
+    <div class="grid sm:grid-cols-3 gap-6 mb-12">
+      <!-- Reward cards -->
+      <div class="glass rounded-3xl p-6 text-center reveal reward-glow">
+        <div class="text-5xl mb-4">🥇</div>
+        <h3 class="text-white font-bold text-lg mb-2" style="font-family:'Cinzel',serif">Birinchi o'rin</h3>
+        <p class="text-emerald-200/70 text-sm">Qur'on nusxasi + maxsus sertifikat + 500,000 so'm pul mukofoti</p>
+      </div>
+      <div class="glass rounded-3xl p-8 text-center reveal reward-glow" style="transform:scale(1.04)">
+        <div class="text-5xl mb-4">🏆</div>
+        <div class="winner-badge mb-3">Eng katta sovg'a</div>
+        <h3 class="text-white font-bold text-xl mb-2" style="font-family:'Cinzel',serif">Barcha g'oliblar</h3>
+        <p class="text-emerald-200/70 text-sm">100 kunda barcha suralarni yodlagan har bir ishtirokchi maxsus sovg'a oladi</p>
+      </div>
+      <div class="glass rounded-3xl p-6 text-center reveal reward-glow">
+        <div class="text-5xl mb-4">📜</div>
+        <h3 class="text-white font-bold text-lg mb-2" style="font-family:'Cinzel',serif">Sertifikat</h3>
+        <p class="text-emerald-200/70 text-sm">Har bir ishtirokchiga rasmiy muvaffaqiyat sertifikati taqdim etiladi</p>
+      </div>
+    </div>
+
+    <!-- Reward info from admin -->
+    <div id="reward-info-display" class="glass rounded-3xl p-8 text-center reveal">
+      <p class="text-amber-200 text-lg font-medium leading-relaxed" id="reward-text-display">
+        "100 ta surani 100 kunda yodlaganlarga sovg'a beriladi. Bu ulug' muvaffaqiyat uchun eng yaxshi tabriklash — Qur'on bilan yashamoq!"
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== RULES SECTION ===== -->
+<section id="rules" class="py-20 bg-white">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6">
+    <div class="text-center mb-14 reveal">
+      <div class="section-label mb-3">📋 Qoidalar</div>
+      <h2 class="section-title">Challenge Qoidalari</h2>
+    </div>
+    <div class="grid sm:grid-cols-2 gap-6">
+      <div class="flex gap-4 p-6 rounded-2xl border border-emerald-50 hover:border-emerald-200 transition-colors bg-white shadow-sm reveal">
+        <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center flex-shrink-0 text-2xl">📅</div>
+        <div><h4 class="font-bold text-gray-800 mb-1">Har kuni 1 sura</h4><p class="text-gray-500 text-sm">Har kuni bitta sura yodlash kerak. Ko'p yodlash mumkin, lekin minimum bittadan.</p></div>
+      </div>
+      <div class="flex gap-4 p-6 rounded-2xl border border-emerald-50 hover:border-emerald-200 transition-colors bg-white shadow-sm reveal">
+        <div class="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center flex-shrink-0 text-2xl">✅</div>
+        <div><h4 class="font-bold text-gray-800 mb-1">Belgilash shart</h4><p class="text-gray-500 text-sm">Har bir yodlangan surani "Yodladim" tugmasi orqali belgilash kerak.</p></div>
+      </div>
+      <div class="flex gap-4 p-6 rounded-2xl border border-emerald-50 hover:border-emerald-200 transition-colors bg-white shadow-sm reveal">
+        <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center flex-shrink-0 text-2xl">💯</div>
+        <div><h4 class="font-bold text-gray-800 mb-1">100 kunda yakunlash</h4><p class="text-gray-500 text-sm">Barcha 100 surani 100 kun ichida yodlab tugatish kerak.</p></div>
+      </div>
+      <div class="flex gap-4 p-6 rounded-2xl border border-emerald-50 hover:border-emerald-200 transition-colors bg-white shadow-sm reveal">
+        <div class="w-12 h-12 rounded-xl bg-purple-50 flex items-center justify-center flex-shrink-0 text-2xl">🕌</div>
+        <div><h4 class="font-bold text-gray-800 mb-1">Halol yodlash</h4><p class="text-gray-500 text-sm">Surani to'liq, to'g'ri talaffuz bilan yodlash kerak. Samimiylik asosiy shartdir.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer class="bg-gray-950 py-12">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6">
+    <div class="text-center mb-8">
+      <div class="arabic-title text-2xl mb-3" style="color:#fde68a">قُرْآن يَادْلَاشْ — قَلْبْ اُچُنْ نُورْ</div>
+      <p class="text-gray-400 italic">"Qur'on yodlash — qalb uchun nur"</p>
+    </div>
+    <div class="h-px bg-gray-800 mb-6"></div>
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg gold-gradient flex items-center justify-center">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M12 2L3 7v10l9 5 9-5V7L12 2z"/></svg>
+        </div>
+        <span class="text-gray-400 text-sm font-medium">100 Kunlik Sura Challenge</span>
+      </div>
+      <p class="text-gray-600 text-xs">© 2025 — Barcha huquqlar himoyalangan</p>
+    </div>
+  </div>
+</footer>
+
+</div><!-- end #main-site -->
+
+
+<!-- ===== AUTH MODALS ===== -->
+<!-- Login Modal -->
+<div id="modal-login" class="modal-overlay" onclick="closeModalOverlay(event,'login')">
+  <div class="modal-box">
+    <div class="flex items-center justify-between mb-6">
+      <div>
+        <h2 class="text-xl font-bold text-gray-900" style="font-family:'Cinzel',serif">Xush kelibsiz</h2>
+        <p class="text-sm text-gray-500 mt-1">Hisobingizga kiring</p>
+      </div>
+      <button onclick="closeModal('login')" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 hover:bg-gray-200 transition-colors">✕</button>
+    </div>
+    <div class="space-y-4">
+      <div>
+        <label class="block text-xs font-semibold text-gray-600 mb-1.5 uppercase tracking-wider">Email</label>
+        <input id="login-email" type="email" class="input-field" placeholder="email@gmail.com">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-gray-600 mb-1.5 uppercase tracking-wider">Parol</label>
+        <input id="login-pass" type="password" class="input-field" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+    </div>
+    <button onclick="doLogin()" class="btn-emerald w-full justify-center mt-6 py-3 text-base">
+      Kirish
+    </button>
+    <p class="text-center text-sm text-gray-500 mt-4">Hisob yo'qmi? <button onclick="switchModal('login','register')" class="text-emerald-600 font-semibold hover:underline">Ro'yxatdan o'tish</button></p>
+  </div>
+</div>
+
+<!-- Register Modal -->
+<div id="modal-register" class="modal-overlay" onclick="closeModalOverlay(event,'register')">
+  <div class="modal-box">
+    <div class="flex items-center justify-between mb-6">
+      <div>
+        <h2 class="text-xl font-bold text-gray-900" style="font-family:'Cinzel',serif">Ro'yxatdan o'tish</h2>
+        <p class="text-sm text-gray-500 mt-1">Challenge boshlash uchun</p>
+      </div>
+      <button onclick="closeModal('register')" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 hover:bg-gray-200 transition-colors">✕</button>
+    </div>
+    <div class="space-y-4">
+      <div>
+        <label class="block text-xs font-semibold text-gray-600 mb-1.5 uppercase tracking-wider">Ism</label>
+        <input id="reg-name" type="text" class="input-field" placeholder="Ismingiz">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-gray-600 mb-1.5 uppercase tracking-wider">Email</label>
+        <input id="reg-email" type="email" class="input-field" placeholder="email@gmail.com">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-gray-600 mb-1.5 uppercase tracking-wider">Parol</label>
+        <input id="reg-pass" type="password" class="input-field" placeholder="Kamida 6 belgi" onkeydown="if(event.key==='Enter')doRegister()">
+      </div>
+    </div>
+    <button onclick="doRegister()" class="btn-gold w-full justify-center mt-6 py-3 text-base">
+      Ro'yxatdan o'tish
+    </button>
+    <p class="text-center text-sm text-gray-500 mt-4">Hisob bormi? <button onclick="switchModal('register','login')" class="text-emerald-600 font-semibold hover:underline">Kirish</button></p>
+  </div>
+</div>
+
+
+<!-- ===== ADMIN PANEL ===== -->
+<div id="admin-panel" class="fixed inset-0 z-[9000] flex-col md:flex-row bg-gray-900 overflow-hidden">
+  <!-- Sidebar -->
+  <aside class="w-full md:w-64 bg-gray-950 flex flex-col" style="min-height:64px">
+    <div class="p-5 border-b border-gray-800 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg gold-gradient flex items-center justify-center">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2L3 7v10l9 5 9-5V7L12 2z"/></svg>
+        </div>
+        <div>
+          <div class="text-white text-sm font-bold">Admin Panel</div>
+          <div class="text-gray-500 text-xs">100 Kunlik Challenge</div>
+        </div>
+      </div>
+      <button onclick="closeAdmin()" class="text-gray-500 hover:text-white transition-colors md:hidden">✕</button>
+    </div>
+    <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
+      <button onclick="showAdminTab('dashboard')" class="admin-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left text-sm font-medium transition-all text-gray-400 hover:text-white hover:bg-gray-800">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </button>
+      <button onclick="showAdminTab('surahs')" class="admin-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left text-sm font-medium transition-all text-gray-400 hover:text-white hover:bg-gray-800">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        Suralar boshqaruvi
+      </button>
+      <button onclick="showAdminTab('users')" class="admin-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left text-sm font-medium transition-all text-gray-400 hover:text-white hover:bg-gray-800">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Foydalanuvchilar
+      </button>
+      <button onclick="showAdminTab('rewards')" class="admin-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left text-sm font-medium transition-all text-gray-400 hover:text-white hover:bg-gray-800">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        Sovg'alar
+      </button>
+    </nav>
+    <div class="p-4 border-t border-gray-800">
+      <button onclick="closeAdmin()" class="w-full flex items-center gap-2 px-3 py-2 text-gray-500 hover:text-red-400 text-sm transition-colors">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Chiqish
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="flex-1 overflow-y-auto">
+    <!-- Admin Login -->
+    <div id="admin-login-screen" class="flex items-center justify-center min-h-screen p-6">
+      <div class="bg-gray-800 rounded-3xl p-8 w-full max-w-sm border border-gray-700">
+        <div class="text-center mb-6">
+          <div class="w-14 h-14 gold-gradient rounded-2xl flex items-center justify-center mx-auto mb-3">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          </div>
+          <h2 class="text-white text-xl font-bold" style="font-family:'Cinzel',serif">Admin Kirish</h2>
+          <p class="text-gray-400 text-sm mt-1">Maxsus panel</p>
+        </div>
+        <div class="space-y-3">
+          <input id="adm-email" type="email" class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-xl text-white text-sm placeholder-gray-500 outline-none focus:border-emerald-500" placeholder="Admin email">
+          <input id="adm-pass" type="password" class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-xl text-white text-sm placeholder-gray-500 outline-none focus:border-emerald-500" placeholder="Parol" onkeydown="if(event.key==='Enter')doAdminLogin()">
+        </div>
+        <button onclick="doAdminLogin()" class="btn-gold w-full justify-center mt-5 py-3">Kirish</button>
+        <p class="text-gray-600 text-xs text-center mt-3">admin@gmail.com / 123456</p>
+      </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="admin-content" class="hidden p-6">
+      <div id="tab-dashboard" class="admin-tab">
+        <div class="mb-6">
+          <h1 class="text-white text-2xl font-bold" style="font-family:'Cinzel',serif">Dashboard</h1>
+          <p class="text-gray-400 text-sm mt-1">Umumiy statistika va boshqaruv</p>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <div class="bg-gray-800 rounded-2xl p-5 border border-gray-700">
+            <div class="text-gray-400 text-xs uppercase tracking-wider mb-2">Jami foydalanuvchilar</div>
+            <div class="text-3xl font-bold text-white mb-1" id="adm-total-users" style="font-family:'Cinzel',serif">0</div>
+            <div class="text-emerald-400 text-xs">↑ faol</div>
+          </div>
+          <div class="bg-gray-800 rounded-2xl p-5 border border-gray-700">
+            <div class="text-gray-400 text-xs uppercase tracking-wider mb-2">Faol foydalanuvchilar</div>
+            <div class="text-3xl font-bold text-emerald-400 mb-1" id="adm-active-users" style="font-family:'Cinzel',serif">0</div>
+            <div class="text-gray-500 text-xs">challenge davom etmoqda</div>
+          </div>
+          <div class="bg-gray-800 rounded-2xl p-5 border border-gray-700">
+            <div class="text-gray-400 text-xs uppercase tracking-wider mb-2">Yakunlaganlar</div>
+            <div class="text-3xl font-bold text-amber-400 mb-1" id="adm-completed-users" style="font-family:'Cinzel',serif">0</div>
+            <div class="text-gray-500 text-xs">100/100 suralar</div>
+          </div>
+          <div class="bg-gray-800 rounded-2xl p-5 border border-gray-700">
+            <div class="text-gray-400 text-xs uppercase tracking-wider mb-2">Jami suralar</div>
+            <div class="text-3xl font-bold text-blue-400 mb-1" id="adm-total-surahs" style="font-family:'Cinzel',serif">0</div>
+            <div class="text-gray-500 text-xs">ro'yxatda</div>
+          </div>
+        </div>
+        <!-- Users table -->
+        <div class="bg-gray-800 rounded-2xl border border-gray-700 overflow-hidden">
+          <div class="p-4 border-b border-gray-700 flex items-center justify-between">
+            <h3 class="text-white font-semibold text-sm">Foydalanuvchilar ro'yxati</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead><tr class="border-b border-gray-700">
+                <th class="text-left text-gray-500 font-medium px-4 py-3 text-xs uppercase tracking-wider">Ism</th>
+                <th class="text-left text-gray-500 font-medium px-4 py-3 text-xs uppercase tracking-wider">Email</th>
+                <th class="text-left text-gray-500 font-medium px-4 py-3 text-xs uppercase tracking-wider">Progress</th>
+                <th class="text-left text-gray-500 font-medium px-4 py-3 text-xs uppercase tracking-wider">Status</th>
+                <th class="text-left text-gray-500 font-medium px-4 py-3 text-xs uppercase tracking-wider">Amal</th>
+              </tr></thead>
+              <tbody id="adm-users-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Surahs tab -->
+      <div id="tab-surahs" class="admin-tab hidden">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <h1 class="text-white text-2xl font-bold" style="font-family:'Cinzel',serif">Suralar Boshqaruvi</h1>
+            <p class="text-gray-400 text-sm mt-1">Suralarni qo'shish, tahrirlash va o'chirish</p>
+          </div>
+          <button onclick="showAddSurahForm()" class="btn-gold py-2 px-5 text-sm">+ Yangi sura qo'shish</button>
+        </div>
+
+        <!-- Add / Edit Form -->
+        <div id="surah-form-section" class="hidden mb-6 bg-gray-800 rounded-2xl p-6 border border-gray-700">
+          <h3 class="text-white font-semibold mb-4" id="surah-form-title">Yangi Sura Qo'shish</h3>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-gray-400 text-xs mb-1.5 uppercase tracking-wider">Kun raqami</label>
+              <input id="sf-day" type="number" min="1" max="100" class="w-full px-4 py-2.5 bg-gray-700 border border-gray-600 rounded-xl text-white text-sm outline-none focus:border-emerald-500" placeholder="1-100">
+            </div>
+            <div>
+              <label class="block text-gray-400 text-xs mb-1.5 uppercase tracking-wider">Sura nomi (uzbek)</label>
+              <input id="sf-name" type="text" class="w-full px-4 py-2.5 bg-gray-700 border border-gray-600 rounded-xl text-white text-sm outline-none focus:border-emerald-500" placeholder="Al-Fotiha">
+            </div>
+            <div>
+              <label class="block text-gray-400 text-xs mb-1.5 uppercase tracking-wider">Arabcha nomi</label>
+              <input id="sf-arabic" type="text" class="w-full px-4 py-2.5 bg-gray-700 border border-gray-600 rounded-xl text-white text-sm outline-none focus:border-emerald-500" placeholder="الفاتحة">
+            </div>
+            <div>
+              <label class="block text-gray-400 text-xs mb-1.5 uppercase tracking-wider">Oyatlar soni</label>
+              <input id="sf-verses" type="number" class="w-full px-4 py-2.5 bg-gray-700 border border-gray-600 rounded-xl text-white text-sm outline-none focus:border-emerald-500" placeholder="7">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-gray-400 text-xs mb-1.5 uppercase tracking-wider">Qisqacha ma'lumot</label>
+              <textarea id="sf-desc" rows="2" class="w-full px-4 py-2.5 bg-gray-700 border border-gray-600 rounded-xl text-white text-sm outline-none focus:border-emerald-500 resize-none" placeholder="Sura haqida qisqacha..."></textarea>
+            </div>
+          </div>
+          <div class="flex gap-3 mt-4">
+            <button onclick="saveSurah()" class="btn-emerald py-2 px-6 text-sm">Saqlash</button>
+            <button onclick="hideSurahForm()" class="px-6 py-2 rounded-full border border-gray-600 text-gray-400 hover:text-white text-sm transition-colors">Bekor</button>
+          </div>
+        </div>
+
+        <div class="bg-gray-800 rounded-2xl border border-gray-700 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead><tr class="border-b border-gray-700">
+                <th class="text-left text-gray-500 font-medium px-4 py-3 text-xs uppercase tracking-wider">Kun</th>
+                <th class="text-left text-gray-500 font-medium px-4 py-3 text-xs uppercase tracking-wider">Sura nomi</th>
+                <th class="text-left text-gray-500 font-medium px-4 py-3 text-xs uppercase tracking-wider">Arabcha</th>
+                <th class="text-left text-gray-500 font-medium px-4 py-3 text-xs uppercase tracking-wider">Oyatlar</th>
+                <th class="text-left text-gray-500 font-medium px-4 py-3 text-xs uppercase tracking-wider">Amallar</th>
+              </tr></thead>
+              <tbody id="adm-surahs-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Users tab -->
+      <div id="tab-users" class="admin-tab hidden">
+        <div class="mb-6">
+          <h1 class="text-white text-2xl font-bold" style="font-family:'Cinzel',serif">Foydalanuvchilar</h1>
+          <p class="text-gray-400 text-sm mt-1">Progress va g'oliblarni boshqarish</p>
+        </div>
+        <div id="adm-users-detail" class="space-y-3"></div>
+      </div>
+
+      <!-- Rewards tab -->
+      <div id="tab-rewards" class="admin-tab hidden">
+        <div class="mb-6">
+          <h1 class="text-white text-2xl font-bold" style="font-family:'Cinzel',serif">Sovg'alar Boshqaruvi</h1>
+          <p class="text-gray-400 text-sm mt-1">Sovg'a ma'lumotlarini tahrirlang</p>
+        </div>
+        <div class="bg-gray-800 rounded-2xl p-6 border border-gray-700">
+          <label class="block text-gray-400 text-xs mb-3 uppercase tracking-wider">Sovg'a haqida ma'lumot</label>
+          <textarea id="adm-reward-text" rows="5" class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-xl text-white text-sm outline-none focus:border-emerald-500 resize-none" placeholder="Sovg'a tavsifi..."></textarea>
+          <button onclick="saveRewardText()" class="btn-gold mt-4 py-2 px-6 text-sm">Saqlash</button>
+        </div>
+        <!-- Winners -->
+        <div class="bg-gray-800 rounded-2xl p-6 border border-gray-700 mt-4">
+          <h3 class="text-white font-semibold mb-4">G'oliblar ro'yxati</h3>
+          <div id="adm-winners-list" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ===== JAVASCRIPT ===== -->
+<script>
+// ========== DATA INITIALIZATION ==========
+const DEFAULT_SURAHS = [
+  { day:1, name:"Al-Fotiha", arabic:"الفاتحة", verses:7, desc:"Quryonning oynasi, ibodat va shirkning haqiqatini ochib beradi." },
+  { day:2, name:"Al-Baqara", arabic:"البقرة", verses:286, desc:"Quryonning eng uzun surasi. Iman, ibodat va qonunlarni o'z ichiga oladi." },
+  { day:3, name:"Al-Imron", arabic:"آل عمران", verses:200, desc:"Imron oilasi haqida. Isa va Maryam voqealarini bayon qiladi." },
+  { day:4, name:"An-Niso", arabic:"النساء", verses:176, desc:"Ayollar haqidagi sura. Oila huquqlari va ijtimoiy masalalar." },
+  { day:5, name:"Al-Moida", arabic:"المائدة", verses:120, desc:"Dasturxon surasi. Halol va harom taomlar haqida." },
+  { day:6, name:"Al-An'om", arabic:"الأنعام", verses:165, desc:"Chorva hayvonlari surasi. Tawhid va payg'ambarlik asoslari." },
+  { day:7, name:"Al-A'rof", arabic:"الأعراف", verses:206, desc:"Yuqori joy surasi. Qiyomat va o'tgan ummatlar tarixi." },
+  { day:8, name:"Al-Anfol", arabic:"الأنفال", verses:75, desc:"G'animat surasi. Badr jangi va harbiy ahkomlar." },
+  { day:9, name:"At-Tavba", arabic:"التوبة", verses:129, desc:"Tавба surasi. Munofiqlardan uzilish va tавба qilish." },
+  { day:10, name:"Yunus", arabic:"يونس", verses:109, desc:"Yunus payg'ambar qissasi. Iymon va in'om haqida." },
+  { day:11, name:"Hud", arabic:"هود", verses:123, desc:"Hud payg'ambar. O'tgan ummatlarning holati." },
+  { day:12, name:"Yusuf", arabic:"يوسف", verses:111, desc:"Eng go'zal qissa. Yusuf payg'ambarning sabr va vafo hikoyasi." },
+  { day:13, name:"Ar-Ra'd", arabic:"الرعد", verses:43, desc:"Momaqaldiroq surasi. Allohning qudrati va Qur'onning haqiqati." },
+  { day:14, name:"Ibrohim", arabic:"إبراهيم", verses:52, desc:"Ibrohim duosi va tawhidning asoslari." },
+  { day:15, name:"Al-Hijr", arabic:"الحجر", verses:99, desc:"Hijr diyori surasi. Iblisning kibri va payg'ambar sabri." },
+  { day:16, name:"An-Nahl", arabic:"النحل", verses:128, desc:"Ari surasi. Allohning ne'matlari va shirkning batilligi." },
+  { day:17, name:"Al-Isro", arabic:"الإسراء", verses:111, desc:"Isro va Me'roj surasi. Axloq qoidalari va Qur'onning ulug'ligi." },
+  { day:18, name:"Al-Kahf", arabic:"الكهف", verses:110, desc:"G'or surasi. Juma kuni o'qiladigan, fitnadan himoya qiluvchi." },
+  { day:19, name:"Maryam", arabic:"مريم", verses:98, desc:"Maryam surasi. Isa va Yahyo payg'ambarlar voqeasi." },
+  { day:20, name:"Toha", arabic:"طه", verses:135, desc:"Muso payg'ambar. Allohning Musoga murojaat qilishi." },
+  { day:21, name:"Al-Anbiyo", arabic:"الأنبياء", verses:112, desc:"Payg'ambarlar surasi. Ko'p payg'ambarlarning qissalari." },
+  { day:22, name:"Al-Haj", arabic:"الحج", verses:78, desc:"Haj surasi. Haj ibodatining ahkomlari va qiyomat haqida." },
+  { day:23, name:"Al-Mu'minun", arabic:"المؤمنون", verses:118, desc:"Mo'minlar surasi. Muvaffaqiyatli mo'minlarning sifatlari." },
+  { day:24, name:"An-Nur", arabic:"النور", verses:64, desc:"Nur surasi. Iffat, nopoklikdan saqlanish va ijtimoiy ahkomlar." },
+  { day:25, name:"Al-Furqon", arabic:"الفرقان", verses:77, desc:"Farq qiluvchi sura. Rahmanning qullari tavsifi." },
+  { day:26, name:"Ash-Shu'aro", arabic:"الشعراء", verses:227, desc:"She'rlar surasi. Muso, Ibrohim va boshqa payg'ambarlar." },
+  { day:27, name:"An-Naml", arabic:"النمل", verses:93, desc:"Chumoli surasi. Sulaymon payg'ambar va Sabo malikasi." },
+  { day:28, name:"Al-Qasas", arabic:"القصص", verses:88, desc:"Qissa surasi. Muso payg'ambarning to'liq hayoti." },
+  { day:29, name:"Al-Ankabut", arabic:"العنكبوت", verses:69, desc:"O'rgimchak surasi. Imtihon va sabrning zaruriyati." },
+  { day:30, name:"Ar-Rum", arabic:"الروم", verses:60, desc:"Rum surasi. Rum-Eron urushi va Allohning qudrati." },
+  { day:31, name:"Luqmon", arabic:"لقمان", verses:34, desc:"Luqmon hakim nasihatlari. Ota-bolaga axloq ta'limi." },
+  { day:32, name:"As-Sajda", arabic:"السجدة", verses:30, desc:"Sajda surasi. Qiyomat va mo'minlarning mukofoti." },
+  { day:33, name:"Al-Ahzob", arabic:"الأحزاب", verses:73, desc:"Ahzob urushi. Payg'ambar oilasi va ijtimoiy qoidalar." },
+  { day:34, name:"Saba", arabic:"سبأ", verses:54, desc:"Sabo surasi. Dovud, Sulaymon va Sabo xalqi qissasi." },
+  { day:35, name:"Fotir", arabic:"فاطر", verses:45, desc:"Yaratuvchi sura. Allohning yaratuvchanlik qudrati." },
+  { day:36, name:"Yosin", arabic:"يس", verses:83, desc:"Quryonning qalbi. Ko'p fazilatlarga ega eng muhim sura." },
+  { day:37, name:"As-Soffot", arabic:"الصافات", verses:182, desc:"Saflar surasi. Farishtalar va ularning vazifalari." },
+  { day:38, name:"Sod", arabic:"ص", verses:88, desc:"Sod harfi surasi. Dovud va Sulaymon qissalari." },
+  { day:39, name:"Az-Zumar", arabic:"الزمر", verses:75, desc:"Guruhlar surasi. Imon va kufr oqibatlari." },
+  { day:40, name:"G'ofir", arabic:"غافر", verses:85, desc:"Gunohni kechirguvchi sura. Fir'avn va mo'min kishining iymoni." },
+  { day:41, name:"Fussilat", arabic:"فصلت", verses:54, desc:"Batafsil bayon etilgan sura. Qur'onning ulug'ligi." },
+  { day:42, name:"Ash-Shuro", arabic:"الشورى", verses:53, desc:"Maslahat surasi. Iymon va yaxshi amallarning mukofoti." },
+  { day:43, name:"Az-Zuxruf", arabic:"الزخرف", verses:89, desc:"Zeb-zinat surasi. Dunyo hayotining aldovchanligi." },
+  { day:44, name:"Ad-Duxon", arabic:"الدخان", verses:59, desc:"Tutun surasi. Qiyomat alomatlari." },
+  { day:45, name:"Al-Josiya", arabic:"الجاثية", verses:37, desc:"Tiz cho'kkan sura. Qiyomatda barcha ummatlar tiz cho'kadi." },
+  { day:46, name:"Al-Ahqof", arabic:"الأحقاف", verses:35, desc:"Qum tepaliklari surasi. Hud payg'ambar va iymon." },
+  { day:47, name:"Muhammad", arabic:"محمد", verses:38, desc:"Muhammad surasi. Jihod va iymon haqida." },
+  { day:48, name:"Al-Fath", arabic:"الفتح", verses:29, desc:"G'alaba surasi. Hudaybiya sulhi va Makkaning fathi." },
+  { day:49, name:"Al-Hujurot", arabic:"الحجرات", verses:18, desc:"Xonalar surasi. Islomiy axloq va muomala qoidalari." },
+  { day:50, name:"Qof", arabic:"ق", verses:45, desc:"Qof harfi surasi. O'lim va qiyomat haqida." },
+  { day:51, name:"Az-Zoriyot", arabic:"الذاريات", verses:60, desc:"Uchiruvchi sura. Allohning qudrati va qiyomat." },
+  { day:52, name:"At-Tur", arabic:"الطور", verses:49, desc:"Tur tog'i surasi. Qasam va qiyomat tavsifi." },
+  { day:53, name:"An-Najm", arabic:"النجم", verses:62, desc:"Yulduz surasi. Me'roj va wahiy haqida." },
+  { day:54, name:"Al-Qamar", arabic:"القمر", verses:55, desc:"Oy surasi. Oy yorilishi mo'jizasi va qiyomat." },
+  { day:55, name:"Ar-Rahmon", arabic:"الرحمن", verses:78, desc:"Rahmon surasi. Allohning ne'matlari. 'Robbingizning qaysi ne'matini inkor etasiz?'" },
+  { day:56, name:"Al-Voqia", arabic:"الواقعة", verses:96, desc:"Voqea surasi. Qiyomat va unda odamlarning guruhlarga bo'linishi." },
+  { day:57, name:"Al-Hadid", arabic:"الحديد", verses:29, desc:"Temir surasi. Dunyo hayotining qisqaligi va sadaqa." },
+  { day:58, name:"Al-Mujodala", arabic:"المجادلة", verses:22, desc:"Tortishuv surasi. Oysha r.a. muammosi va munofiqlar." },
+  { day:59, name:"Al-Hashr", arabic:"الحشر", verses:24, desc:"To'planish surasi. Yahudiy qabilasining surgun qilinishi." },
+  { day:60, name:"Al-Mumtahana", arabic:"الممتحنة", verses:13, desc:"Sinovdan o'tkaziladigan sura. Mushrik ayollar bilan munosabat." },
+  { day:61, name:"As-Saff", arabic:"الصف", verses:14, desc:"Saflar surasi. Alloh yo'lida jang qilish haqida." },
+  { day:62, name:"Al-Juma", arabic:"الجمعة", verses:11, desc:"Juma surasi. Juma namozining ahkomi." },
+  { day:63, name:"Al-Munofiqun", arabic:"المنافقون", verses:11, desc:"Munofiqlar surasi. Ularning sifatlari va hiylatkorligi." },
+  { day:64, name:"At-Tag'obun", arabic:"التغابن", verses:18, desc:"Yo'qotish surasi. Dunyo va oxirat imtihoni." },
+  { day:65, name:"At-Talоq", arabic:"الطلاق", verses:12, desc:"Talоq surasi. Ajralish qoidalari va Allohga tavakkal." },
+  { day:66, name:"At-Tahrim", arabic:"التحريم", verses:12, desc:"Harom qilish surasi. Payg'ambar oilasiga nasihot." },
+  { day:67, name:"Al-Mulk", arabic:"الملك", verses:30, desc:"Mulk surasi. Allohning mulkdorligi. Qabrda himoya qiladi." },
+  { day:68, name:"Al-Qalam", arabic:"القلم", verses:52, desc:"Qalam surasi. Ilm va yozuvning qadr-qimmati." },
+  { day:69, name:"Al-Haqqa", arabic:"الحاقة", verses:52, desc:"Haqiqat surasi. Qiyomat kunining tavsifi." },
+  { day:70, name:"Al-Ma'orij", arabic:"المعارج", verses:44, desc:"Chiqish yo'llari surasi. Sabr va mo'min sifatlari." },
+  { day:71, name:"Nuh", arabic:"نوح", verses:28, desc:"Nuh surasi. Nuh payg'ambarning da'vati." },
+  { day:72, name:"Al-Jin", arabic:"الجن", verses:28, desc:"Jin surasi. Jinlarning Quryonni eshitishi va iymonga kelishi." },
+  { day:73, name:"Al-Muzzammil", arabic:"المزمل", verses:20, desc:"O'rab olgan sura. Tahajjud namozi va sabr." },
+  { day:74, name:"Al-Muddassir", arabic:"المدثر", verses:56, desc:"Yopingan sura. Payg'ambarga da'vat buyrug'i." },
+  { day:75, name:"Al-Qiyoma", arabic:"القيامة", verses:40, desc:"Qiyomat surasi. O'limdan keyingi hayot." },
+  { day:76, name:"Al-Inson", arabic:"الإنسان", verses:31, desc:"Inson surasi. Mo'minlarning mukofoti va jannat." },
+  { day:77, name:"Al-Mursalot", arabic:"المرسلات", verses:50, desc:"Yuborilganlar surasi. Qiyomat alomatlari." },
+  { day:78, name:"An-Naba", arabic:"النبأ", verses:40, desc:"Buyuk xabar surasi. Qiyomat va jannat-do'zax." },
+  { day:79, name:"An-Nazi'at", arabic:"النازعات", verses:46, desc:"Yulib oluvchilar surasi. Farishtalar va qiyomat." },
+  { day:80, name:"Abasa", arabic:"عبس", verses:42, desc:"Jahl sura. Ko'r sahobaga e'tibor bermaslik voqeasi." },
+  { day:81, name:"At-Takwir", arabic:"التكوير", verses:29, desc:"O'rab olish surasi. Qiyomat alomatlari." },
+  { day:82, name:"Al-Infitor", arabic:"الانفطار", verses:19, desc:"Yorilish surasi. Osmon yorilishi va hisob." },
+  { day:83, name:"Al-Mutaffifin", arabic:"المطففين", verses:36, desc:"Kam soluvchilar surasi. Savdo-sotiqda aldash gunohi." },
+  { day:84, name:"Al-Inshiqoq", arabic:"الانشقاق", verses:25, desc:"Yorilib ketish surasi. Qiyomat va mukofot-jazо." },
+  { day:85, name:"Al-Buruj", arabic:"البروج", verses:22, desc:"Burjlar surasi. Xandaq voqeasi va mo'minlar sabri." },
+  { day:86, name:"At-Toriq", arabic:"الطارق", verses:17, desc:"Tun yulduzi surasi. Inson yaratilishi." },
+  { day:87, name:"Al-A'lo", arabic:"الأعلى", verses:19, desc:"Eng yuqori sura. Allohni ulug'lash va Quryonni yodlash." },
+  { day:88, name:"Al-G'oshiya", arabic:"الغاشية", verses:26, desc:"Yopuvchi sura. Qiyomat va jannat-do'zax tavsifi." },
+  { day:89, name:"Al-Fajr", arabic:"الفجر", verses:30, desc:"Tong surasi. Insonning qanoatsizligi va sabrning zaruriyati." },
+  { day:90, name:"Al-Balad", arabic:"البلد", verses:20, desc:"Shahar surasi. Insonning imtihoni va ezgulik yo'li." },
+  { day:91, name:"Ash-Shams", arabic:"الشمس", verses:15, desc:"Quyosh surasi. Nafsni poklovchi kishi muvaffaqiyatli." },
+  { day:92, name:"Al-Layl", arabic:"الليل", verses:21, desc:"Tun surasi. Beruvchi va baxilning oqibati." },
+  { day:93, name:"Ad-Duho", arabic:"الضحى", verses:11, desc:"Kunduzi surasi. Payg'ambarga tasalli va Allohning marhamati." },
+  { day:94, name:"Al-Inshiroh", arabic:"الانشراح", verses:8, desc:"Kengaytirish surasi. Har qiyinchilik bilan osonlik bor." },
+  { day:95, name:"At-Tin", arabic:"التين", verses:8, desc:"Anjir surasi. Insonning eng go'zal tarzda yaratilishi." },
+  { day:96, name:"Al-Alaq", arabic:"العلق", verses:19, desc:"Muallaq sura. Quryonning birinchi oyatlari. Ilm buyrug'i." },
+  { day:97, name:"Al-Qadr", arabic:"القدر", verses:5, desc:"Qadr kechasi surasi. Qadr kechasi ming oydan afzal." },
+  { day:98, name:"Al-Bayyina", arabic:"البينة", verses:8, desc:"Dalil surasi. Iymon va yaxshi amallarning mukofoti." },
+  { day:99, name:"Az-Zalzala", arabic:"الزلزلة", verses:8, desc:"Zilzila surasi. Qiyomatda zarracha ezgulik va yomonlik hisob-kitоbi." },
+  { day:100, name:"Al-Iхlоs", arabic:"الإخلاص", verses:4, desc:"Ihlоs surasi. Allohning birligi. Uch marta o'qish Quryonning uchdan birini beradi." },
+];
+
+// ========== STATE MANAGEMENT ==========
+let state = {
+  users: JSON.parse(localStorage.getItem('qc_users') || '[]'),
+  currentUser: JSON.parse(localStorage.getItem('qc_current_user') || 'null'),
+  surahs: JSON.parse(localStorage.getItem('qc_surahs') || 'null') || DEFAULT_SURAHS,
+  rewardText: localStorage.getItem('qc_reward_text') || '',
+  displayedCount: 6,
+  editingSurahDay: null,
+};
+
+function saveState() {
+  localStorage.setItem('qc_users', JSON.stringify(state.users));
+  localStorage.setItem('qc_surahs', JSON.stringify(state.surahs));
+  if (state.rewardText) localStorage.setItem('qc_reward_text', state.rewardText);
+}
+
+// ========== NAVBAR ==========
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 40);
+});
+
+function toggleMobileMenu() {
+  document.getElementById('mobile-menu').classList.toggle('open');
+}
+function closeMobileMenu() {
+  document.getElementById('mobile-menu').classList.remove('open');
+}
+
+// ========== SCROLL REVEAL ==========
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 80);
+      revealObserver.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+
+function initReveal() {
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+}
+
+// ========== AUTH ==========
+function openModal(type) {
+  document.getElementById(`modal-${type}`).classList.add('open');
+}
+function closeModal(type) {
+  document.getElementById(`modal-${type}`).classList.remove('open');
+}
+function closeModalOverlay(e, type) {
+  if (e.target === e.currentTarget) closeModal(type);
+}
+function switchModal(from, to) {
+  closeModal(from);
+  setTimeout(() => openModal(to), 200);
+}
+
+function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  const user = state.users.find(u => u.email === email && u.password === pass);
+  if (!user) { showToast('❌ Email yoki parol noto\'g\'ri'); return; }
+  state.currentUser = user;
+  localStorage.setItem('qc_current_user', JSON.stringify(user));
+  closeModal('login');
+  updateAuthUI();
+  updateProgressUI();
+  showToast(`✅ Xush kelibsiz, ${user.name}!`);
+}
+
+function doRegister() {
+  const name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const pass = document.getElementById('reg-pass').value;
+  if (!name || !email || !pass) { showToast('❌ Barcha maydonlarni to\'ldiring'); return; }
+  if (pass.length < 6) { showToast('❌ Parol kamida 6 belgi bo\'lishi kerak'); return; }
+  if (state.users.find(u => u.email === email)) { showToast('❌ Bu email allaqachon ro\'yxatdan o\'tgan'); return; }
+  const user = { id: Date.now(), name, email, password: pass, completed: [], isWinner: false, joinedAt: new Date().toLocaleDateString('uz-UZ') };
+  state.users.push(user);
+  state.currentUser = user;
+  localStorage.setItem('qc_current_user', JSON.stringify(user));
+  saveState();
+  closeModal('register');
+  updateAuthUI();
+  updateProgressUI();
+  showToast(`🎉 Xush kelibsiz, ${name}! Challenge boshlandi!`);
+  updateStats();
+}
+
+function logout() {
+  state.currentUser = null;
+  localStorage.removeItem('qc_current_user');
+  updateAuthUI();
+  updateProgressUI();
+  showToast('Tizimdan chiqdingiz');
+}
+
+function updateAuthUI() {
+  const u = state.currentUser;
+  document.getElementById('nav-logged-out').classList.toggle('hidden', !!u);
+  document.getElementById('nav-logged-in').classList.toggle('hidden', !u);
+  document.getElementById('mob-logged-out').classList.toggle('hidden', !!u);
+  document.getElementById('mob-logged-in').classList.toggle('hidden', !u);
+  if (u) {
+    document.getElementById('nav-username').textContent = u.name;
+    document.getElementById('mob-username').textContent = u.name;
+  }
+}
+
+// ========== SURAHS ==========
+function renderFeaturedSurah() {
+  const today = new Date().getDay() % 100 + 1;
+  const surah = state.surahs.find(s => s.day === today) || state.surahs[0];
+  const completed = state.currentUser?.completed?.includes(surah.day);
+  document.getElementById('featured-surah').innerHTML = `
+    <div class="relative overflow-hidden rounded-3xl p-8 sm:p-10" style="background:linear-gradient(135deg,#022c22,#064e3b,#065f46)">
+      <div class="absolute top-0 right-0 w-48 h-48 bg-amber-500/10 rounded-full blur-2xl pointer-events-none"></div>
+      <div class="relative z-10 flex flex-wrap items-center gap-6">
+        <div class="flex-shrink-0">
+          <div class="day-badge w-16 h-16 text-sm" style="width:64px;height:64px;font-size:0.7rem">KUN<br/>${surah.day}</div>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-3 mb-2">
+            <span class="text-amber-300 text-xs font-semibold uppercase tracking-widest">Bugungi sura</span>
+            ${completed ? '<span class="winner-badge">✓ Yodlandi</span>' : ''}
+          </div>
+          <h3 class="text-white text-2xl sm:text-3xl font-bold mb-1" style="font-family:'Cinzel',serif">${surah.name}</h3>
+          <div class="text-amber-200/80 mb-1" style="font-family:'Amiri',serif;font-size:1.3rem">${surah.arabic}</div>
+          <p class="text-emerald-200/70 text-sm mb-4">${surah.desc}</p>
+          <div class="flex flex-wrap gap-3 items-center">
+            <span class="text-white/50 text-sm">${surah.verses} oyat</span>
+            <button onclick="markCompleted(${surah.day})" ${completed?'disabled':''} class="btn-gold text-sm py-2 px-5 ${completed?'opacity-50 cursor-not-allowed':''}">
+              ${completed ? '✓ Yodlandi' : '📖 Yodladim'}
+            </button>
+          </div>
+        </div>
+        <div class="text-right hidden sm:block">
+          <div class="text-8xl opacity-10 font-bold text-white select-none" style="font-family:'Amiri',serif">${surah.arabic.charAt(0)}</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderSurahGrid() {
+  const visible = state.surahs.slice(0, state.displayedCount);
+  document.getElementById('surah-grid').innerHTML = visible.map(s => {
+    const completed = state.currentUser?.completed?.includes(s.day);
+    return `<div class="surah-card p-5 ${completed?'completed':''}">
+      <div class="flex items-start gap-3 mb-3">
+        <div class="day-badge">${s.day}</div>
+        <div class="flex-1 min-w-0">
+          <h4 class="font-bold text-gray-900 leading-tight" style="font-family:'Cinzel',serif">${s.name}</h4>
+          <div class="text-amber-600 text-sm" style="font-family:'Amiri',serif">${s.arabic}</div>
+        </div>
+        ${completed ? '<div class="w-6 h-6 rounded-full bg-emerald-500 flex items-center justify-center flex-shrink-0"><svg width="12" height="12" fill="none" stroke="white" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>' : ''}
+      </div>
+      <p class="text-gray-500 text-sm leading-relaxed mb-4">${s.desc}</p>
+      <div class="flex items-center justify-between">
+        <span class="text-xs text-gray-400 font-medium">${s.verses} oyat</span>
+        <button onclick="markCompleted(${s.day})" ${completed?'disabled':''} class="btn-emerald text-xs py-1.5 px-3 ${completed?'opacity-50 cursor-not-allowed':''}">
+          ${completed ? '✓ Yodlandi' : 'Yodladim'}
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('load-more-btn').style.display = state.displayedCount >= state.surahs.length ? 'none' : '';
+  initReveal();
+}
+
+function loadMoreSurahs() {
+  state.displayedCount = Math.min(state.displayedCount + 6, state.surahs.length);
+  renderSurahGrid();
+}
+
+function markCompleted(day) {
+  if (!state.currentUser) { openModal('login'); return; }
+  const idx = state.users.findIndex(u => u.id === state.currentUser.id);
+  if (idx === -1) return;
+  if (!state.users[idx].completed.includes(day)) {
+    state.users[idx].completed.push(day);
+    state.currentUser = state.users[idx];
+    localStorage.setItem('qc_current_user', JSON.stringify(state.currentUser));
+    saveState();
+    if (state.users[idx].completed.length === state.surahs.length) {
+      state.users[idx].isWinner = true;
+      saveState();
+      triggerConfetti();
+      showToast('🏆 Tabriklaymiz! Siz barcha suralarni yodladingiz!');
+    } else {
+      showToast(`✅ ${state.surahs.find(s=>s.day===day)?.name} yodlandi!`);
+    }
+    renderFeaturedSurah();
+    renderSurahGrid();
+    updateProgressUI();
+    updateStats();
+  }
+}
+
+// ========== PROGRESS ==========
+function updateProgressUI() {
+  const u = state.currentUser;
+  document.getElementById('progress-logged-out').classList.toggle('hidden', !!u);
+  document.getElementById('progress-logged-in').classList.toggle('hidden', !u);
+  if (!u) return;
+  const done = u.completed.length;
+  const pct = Math.round(done / 100 * 100);
+  document.getElementById('main-progress-bar').style.width = pct + '%';
+  document.getElementById('completed-count').textContent = done;
+  document.getElementById('stat-completed').textContent = done;
+  document.getElementById('stat-remaining').textContent = 100 - done;
+  document.getElementById('progress-pct-label').textContent = pct + '% bajarildi';
+  document.getElementById('stat-days-left').textContent = 100 - done;
+  const motivational = done === 0 ? 'Kuchli qadam bilan boshlang!' : done < 25 ? 'Ajoyib boshlanish! Davom eting!' : done < 50 ? 'Yarmi ortda qoldi! Zo\'r!' : done < 75 ? 'Ajoyib, deyarli yetib keldingiz!' : done < 100 ? 'Yakuniga oz qoldi, kuchga kiring!' : '🏆 Barcha suralar yodlandi! Tabriklaymiz!';
+  document.getElementById('progress-motivational').textContent = motivational;
+  // Checklist
+  const cl = document.getElementById('surah-checklist');
+  cl.innerHTML = state.surahs.map(s => `
+    <div class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold cursor-pointer transition-all hover:scale-110 ${u.completed.includes(s.day) ? 'bg-emerald-500 text-white shadow-sm' : 'bg-gray-100 text-gray-400'}" title="${s.name}" onclick="markCompleted(${s.day})">${s.day}</div>
+  `).join('');
+}
+
+function updateStats() {
+  const total = state.users.length;
+  const active = state.users.filter(u => u.completed.length > 0 && u.completed.length < 100).length;
+  const winners = state.users.filter(u => u.isWinner).length;
+  // Animate stat counter
+  animateCount('stat-users', total);
+  animateCount('stat-winners', winners);
+}
+
+function animateCount(id, target) {
+  const el = document.getElementById(id);
+  let current = 0;
+  const step = Math.ceil(target / 20);
+  const timer = setInterval(() => {
+    current = Math.min(current + step, target);
+    el.textContent = current;
+    if (current >= target) clearInterval(timer);
+  }, 50);
+}
+
+// ========== TOAST ==========
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ========== CONFETTI ==========
+function triggerConfetti() {
+  const colors = ['#10b981','#f59e0b','#ffffff','#064e3b','#fde68a'];
+  for (let i = 0; i < 60; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.cssText = `left:${Math.random()*100}%;top:-10px;background:${colors[Math.floor(Math.random()*colors.length)]};width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;animation-delay:${Math.random()*1.5}s;animation-duration:${2+Math.random()*2}s;border-radius:${Math.random()>0.5?'50%':'2px'}`;
+    document.body.appendChild(piece);
+    setTimeout(() => piece.remove(), 5000);
+  }
+}
+
+// ========== START CHALLENGE ==========
+function startChallenge() {
+  if (!state.currentUser) { openModal('register'); return; }
+  document.getElementById('challenge').scrollIntoView({ behavior:'smooth' });
+  showToast('📖 Challenge boshlandi! Bugungi surani yodlang!');
+}
+
+// ========== REWARD TEXT ==========
+function loadRewardText() {
+  const rt = localStorage.getItem('qc_reward_text');
+  if (rt) document.getElementById('reward-text-display').textContent = rt;
+}
+
+// ===========================
+// ========== ADMIN ==========
+// ===========================
+function openAdmin() {
+  document.getElementById('admin-panel').classList.add('active');
+  document.getElementById('main-site').style.display = 'none';
+}
+function closeAdmin() {
+  document.getElementById('admin-panel').classList.remove('active');
+  document.getElementById('main-site').style.display = '';
+}
+
+function doAdminLogin() {
+  const email = document.getElementById('adm-email').value;
+  const pass = document.getElementById('adm-pass').value;
+  if (email === 'admin@gmail.com' && pass === '123456') {
+    document.getElementById('admin-login-screen').classList.add('hidden');
+    document.getElementById('admin-content').classList.remove('hidden');
+    showAdminTab('dashboard');
+    refreshAdminData();
+  } else {
+    showToast('❌ Admin ma\'lumotlari noto\'g\'ri');
+  }
+}
+
+function showAdminTab(tab) {
+  document.querySelectorAll('.admin-tab').forEach(t => t.classList.add('hidden'));
+  document.querySelectorAll('.admin-nav-btn').forEach(b => { b.classList.remove('bg-gray-800','text-white'); b.classList.add('text-gray-400'); });
+  document.getElementById(`tab-${tab}`).classList.remove('hidden');
+  const btn = [...document.querySelectorAll('.admin-nav-btn')].find(b => b.getAttribute('onclick')?.includes(tab));
+  if (btn) { btn.classList.add('bg-gray-800','text-white'); btn.classList.remove('text-gray-400'); }
+  refreshAdminData();
+}
+
+function refreshAdminData() {
+  const users = state.users;
+  const surahs = state.surahs;
+  const active = users.filter(u => u.completed.length > 0 && !u.isWinner).length;
+  const winners = users.filter(u => u.isWinner).length;
+
+  document.getElementById('adm-total-users').textContent = users.length;
+  document.getElementById('adm-active-users').textContent = active;
+  document.getElementById('adm-completed-users').textContent = winners;
+  document.getElementById('adm-total-surahs').textContent = surahs.length;
+
+  // Users table (dashboard)
+  document.getElementById('adm-users-table').innerHTML = users.length === 0 ? `<tr><td colspan="5" class="px-4 py-8 text-center text-gray-600 text-sm">Hali foydalanuvchilar yo'q</td></tr>` :
+    users.map(u => `<tr class="border-b border-gray-700/50 hover:bg-gray-750 transition-colors">
+      <td class="px-4 py-3 text-white text-sm font-medium">${u.name}</td>
+      <td class="px-4 py-3 text-gray-400 text-sm">${u.email}</td>
+      <td class="px-4 py-3">
+        <div class="flex items-center gap-2">
+          <div class="flex-1 bg-gray-700 rounded-full h-1.5 max-w-24"><div class="bg-emerald-500 h-1.5 rounded-full" style="width:${u.completed.length}%"></div></div>
+          <span class="text-gray-400 text-xs">${u.completed.length}/100</span>
+        </div>
+      </td>
+      <td class="px-4 py-3">
+        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${u.isWinner ? 'bg-amber-500/20 text-amber-300' : u.completed.length > 0 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-gray-700 text-gray-400'}">
+          ${u.isWinner ? '🏆 G\'olib' : u.completed.length > 0 ? '🔥 Faol' : '⏳ Yangi'}
+        </span>
+      </td>
+      <td class="px-4 py-3">
+        <button onclick="adminMarkWinner('${u.id}')" class="text-amber-400 hover:text-amber-300 text-xs transition-colors mr-3 ${u.isWinner?'opacity-50':''}">${u.isWinner?'G\'olib':'G\'olib deb belgilash'}</button>
+        <button onclick="adminDeleteUser('${u.id}')" class="text-red-400 hover:text-red-300 text-xs transition-colors">O'chirish</button>
+      </td>
+    </tr>`).join('');
+
+  // Surahs table
+  document.getElementById('adm-surahs-table').innerHTML = surahs.map(s => `
+    <tr class="border-b border-gray-700/50 hover:bg-gray-750 transition-colors">
+      <td class="px-4 py-3"><span class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold">${s.day}</span></td>
+      <td class="px-4 py-3 text-white text-sm font-medium">${s.name}</td>
+      <td class="px-4 py-3 text-amber-400 text-sm" style="font-family:'Amiri',serif">${s.arabic}</td>
+      <td class="px-4 py-3 text-gray-400 text-sm">${s.verses}</td>
+      <td class="px-4 py-3 flex gap-3">
+        <button onclick="editSurah(${s.day})" class="text-blue-400 hover:text-blue-300 text-xs transition-colors">Tahrirlash</button>
+        <button onclick="deleteSurah(${s.day})" class="text-red-400 hover:text-red-300 text-xs transition-colors">O'chirish</button>
+      </td>
+    </tr>`).join('');
+
+  // Users detail
+  document.getElementById('adm-users-detail').innerHTML = users.length === 0 ? `<div class="text-gray-500 text-center py-8">Foydalanuvchilar yo'q</div>` :
+    users.map(u => `<div class="bg-gray-800 rounded-2xl p-5 border border-gray-700">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <div>
+          <div class="text-white font-semibold">${u.name}</div>
+          <div class="text-gray-500 text-sm">${u.email} · Qo'shilgan: ${u.joinedAt}</div>
+        </div>
+        <div class="flex items-center gap-2">
+          ${u.isWinner ? '<span class="winner-badge">🏆 G\'olib</span>' : ''}
+          <button onclick="adminMarkWinner('${u.id}')" class="text-amber-400 hover:text-amber-300 text-xs border border-amber-400/40 px-3 py-1 rounded-full transition-colors">${u.isWinner?'Bekor':'G\'olib belgilash'}</button>
+          <button onclick="adminDeleteUser('${u.id}')" class="text-red-400 hover:text-red-300 text-xs border border-red-400/40 px-3 py-1 rounded-full transition-colors">O'chirish</button>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="flex-1 bg-gray-700 rounded-full h-2"><div class="bg-gradient-to-r from-emerald-500 to-amber-500 h-2 rounded-full transition-all" style="width:${u.completed.length}%"></div></div>
+        <span class="text-gray-300 text-sm font-medium">${u.completed.length}/100</span>
+      </div>
+    </div>`).join('');
+
+  // Reward text
+  const rt = localStorage.getItem('qc_reward_text');
+  if (rt) document.getElementById('adm-reward-text').value = rt;
+
+  // Winners list
+  document.getElementById('adm-winners-list').innerHTML = winners === 0 ? '<div class="text-gray-500 text-sm">Hali g\'oliblar yo\'q</div>' :
+    users.filter(u=>u.isWinner).map(u=>`<div class="flex items-center justify-between bg-gray-700/50 rounded-xl px-4 py-3">
+      <div><div class="text-white font-medium text-sm">${u.name}</div><div class="text-gray-500 text-xs">${u.email}</div></div>
+      <span class="winner-badge">🏆</span>
+    </div>`).join('');
+}
+
+function adminMarkWinner(id) {
+  const idx = state.users.findIndex(u => String(u.id) === String(id));
+  if (idx !== -1) { state.users[idx].isWinner = !state.users[idx].isWinner; saveState(); refreshAdminData(); showToast('✅ Yangilandi'); }
+}
+
+function adminDeleteUser(id) {
+  if (!confirm('Bu foydalanuvchini o\'chirmoqchimisiz?')) return;
+  state.users = state.users.filter(u => String(u.id) !== String(id));
+  if (state.currentUser && String(state.currentUser.id) === String(id)) { logout(); }
+  saveState(); refreshAdminData(); showToast('🗑️ O\'chirildi');
+}
+
+// ---- Surah Management ----
+function showAddSurahForm() {
+  state.editingSurahDay = null;
+  document.getElementById('surah-form-title').textContent = 'Yangi Sura Qo\'shish';
+  ['sf-day','sf-name','sf-arabic','sf-verses','sf-desc'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('surah-form-section').classList.remove('hidden');
+}
+
+function hideSurahForm() {
+  document.getElementById('surah-form-section').classList.add('hidden');
+  state.editingSurahDay = null;
+}
+
+function editSurah(day) {
+  const s = state.surahs.find(x => x.day === day);
+  if (!s) return;
+  state.editingSurahDay = day;
+  document.getElementById('surah-form-title').textContent = 'Surani Tahrirlash';
+  document.getElementById('sf-day').value = s.day;
+  document.getElementById('sf-name').value = s.name;
+  document.getElementById('sf-arabic').value = s.arabic;
+  document.getElementById('sf-verses').value = s.verses;
+  document.getElementById('sf-desc').value = s.desc;
+  document.getElementById('surah-form-section').classList.remove('hidden');
+  document.getElementById('surah-form-section').scrollIntoView({ behavior:'smooth' });
+}
+
+function saveSurah() {
+  const day = parseInt(document.getElementById('sf-day').value);
+  const name = document.getElementById('sf-name').value.trim();
+  const arabic = document.getElementById('sf-arabic').value.trim();
+  const verses = parseInt(document.getElementById('sf-verses').value) || 0;
+  const desc = document.getElementById('sf-desc').value.trim();
+  if (!day || !name) { showToast('❌ Kun raqami va nomi kiritilishi shart'); return; }
+  if (state.editingSurahDay !== null) {
+    const idx = state.surahs.findIndex(s => s.day === state.editingSurahDay);
+    if (idx !== -1) state.surahs[idx] = { day, name, arabic, verses, desc };
+  } else {
+    if (state.surahs.find(s => s.day === day)) { showToast('❌ Bu kun uchun sura mavjud'); return; }
+    state.surahs.push({ day, name, arabic, verses, desc });
+    state.surahs.sort((a,b) => a.day - b.day);
+  }
+  saveState();
+  hideSurahForm();
+  refreshAdminData();
+  renderFeaturedSurah();
+  renderSurahGrid();
+  showToast('✅ Sura saqlandi');
+}
+
+function deleteSurah(day) {
+  if (!confirm('Bu surani o\'chirmoqchimisiz?')) return;
+  state.surahs = state.surahs.filter(s => s.day !== day);
+  saveState();
+  refreshAdminData();
+  renderSurahGrid();
+  showToast('🗑️ Sura o\'chirildi');
+}
+
+function saveRewardText() {
+  const txt = document.getElementById('adm-reward-text').value.trim();
+  state.rewardText = txt;
+  localStorage.setItem('qc_reward_text', txt);
+  if (txt) document.getElementById('reward-text-display').textContent = txt;
+  showToast('✅ Sovg\'a ma\'lumoti saqlandi');
+}
+
+// ========== URL ROUTING ==========
+function checkRoute() {
+  if (window.location.hash === '#admin' || window.location.pathname === '/admin') {
+    openAdmin();
+  }
+}
+
+window.addEventListener('hashchange', () => {
+  if (window.location.hash === '#admin') openAdmin();
+  else if (document.getElementById('admin-panel').classList.contains('active')) closeAdmin();
+});
+
+// ========== INIT ==========
+document.addEventListener('DOMContentLoaded', () => {
+  initReveal();
+  updateAuthUI();
+  renderFeaturedSurah();
+  renderSurahGrid();
+  updateProgressUI();
+  updateStats();
+  loadRewardText();
+  checkRoute();
+  
+  // Keyboard shortcut: Ctrl+Shift+A to open admin
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.shiftKey && e.key === 'A') openAdmin();
+  });
+});
+</script>
+</body>
+</html>
